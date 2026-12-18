@@ -1,0 +1,30 @@
+name: Bangun APK Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: npm install
+      - run: npx cap add android
+      - name: Ikon dan layar pembuka
+        run: npx capacitor-assets generate --android
+        continue-on-error: true
+      - run: npx cap sync android
+      - name: Bangun APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tempa-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
