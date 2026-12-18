@@ -7,11 +7,11 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -21,9 +21,33 @@ jobs:
         run: npx capacitor-assets generate --android
         continue-on-error: true
       - run: npx cap sync android
+      # Kunci tanda tangan tetap (opsional). Bila rahasia TEMPA_KEYSTORE_B64 dan
+      # TEMPA_KEY_PASS ada di Settings > Secrets, APK ditandatangani dengan kunci
+      # yang sama setiap kali, sehingga pembaruan bisa dipasang di atas versi lama.
+      # Bila belum ada, APK uji (debug) dibuat seperti biasa.
       - name: Bangun APK
-        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
+        env:
+          KS_B64: ${{ secrets.TEMPA_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.TEMPA_KEY_PASS }}
+        run: |
+          cd android && chmod +x gradlew
+          mkdir -p ../keluaran
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/tempa.jks"
+            ./gradlew assembleRelease \
+              -Pandroid.injected.signing.store.file="$RUNNER_TEMP/tempa.jks" \
+              -Pandroid.injected.signing.store.password="$KS_PASS" \
+              -Pandroid.injected.signing.key.alias=tempa \
+              -Pandroid.injected.signing.key.password="$KS_PASS"
+            cp app/build/outputs/apk/release/app-release.apk ../keluaran/tempa.apk
+            rm -f "$RUNNER_TEMP/tempa.jks"
+            echo "APK ditandatangani dengan kunci tetap."
+          else
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk ../keluaran/tempa.apk
+            echo "Rahasia kunci belum ada, jadi APK uji (debug) yang dibuat."
+          fi
+      - uses: actions/upload-artifact@v5
         with:
           name: tempa-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: keluaran/tempa.apk
