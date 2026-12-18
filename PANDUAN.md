@@ -1,12 +1,12 @@
 # TEMPA versi unduhan: panduan membuat aplikasi Android dan iPhone
 
-Folder ini berisi TEMPA versi 1.8 yang bisa dipasang di HP di luar claude.ai. Isinya sama dengan versi di claude.ai, dengan beberapa perbedaan di bawah.
+Folder ini berisi TEMPA versi 1.9 yang bisa dipasang di HP di luar claude.ai. Isinya sama dengan versi di claude.ai, dengan beberapa perbedaan di bawah.
 
 ## Bedanya dengan versi claude.ai
 
 | | Versi claude.ai | Versi unduhan |
 |---|---|---|
-| Coach AI, hitung kalori dengan AI, menu dari AI, perintah harian | Jalan dengan AI akun claude.ai | Jalan dengan kunci API Claude milikmu sendiri (lihat "AI di versi unduhan") |
+| Coach AI, hitung kalori dengan AI, menu dari AI, perintah harian | Jalan dengan AI akun claude.ai | Jalan dengan kunci API milikmu sendiri: Gemini gratis (bawaan) atau Claude berbayar (lihat "AI di versi unduhan") |
 | Penyimpanan | Di akun claude.ai, ikut ke perangkat lain | Di HP itu saja, bisa dipakai tanpa internet |
 | Notifikasi saat aplikasi tertutup | Tidak bisa | Bisa, di versi aplikasi Android atau iPhone (jam 07.00, 17.00, 21.00 selama misi belum selesai) |
 | Jendela sistem layar penuh | Di dalam aplikasi | Di dalam aplikasi |
@@ -34,14 +34,35 @@ Semua fitur lain tetap jalan: misi harian, XP dan peringkat, program latihan, mo
 
 ## AI di versi unduhan
 
-Di versi unduhan, fitur AI memakai kunci API Claude milikmu sendiri. Biayanya ditagih ke akun Claude Console milikmu, terpisah dari langganan claude.ai.
+Di versi unduhan, fitur AI memakai kunci API milikmu sendiri. Ada dua penyedia, dipilih di Profil, bagian "AI dengan kunci API milikmu":
+
+- **Gemini dari Google (bawaan, gratis).** Memakai tingkat gratis Gemini API. Model: Gemini 3.8 Flash (bawaan) atau Gemini 3.1 Flash-Lite (lebih ringan).
+- **Claude dari Anthropic (berbayar).** Model: Sonnet 5.5 (bawaan), Haiku 5.5, atau Opus 5.5. Biaya ditagih ke akun Claude Console milikmu.
+
+### Memakai Gemini gratis
+
+1. Buka Google AI Studio di https://aistudio.google.com/apikey dan masuk dengan akun Google. Pemakai Gemini API harus berusia 18 tahun ke atas.
+2. Ketuk **Create API key**, lalu salin kuncinya.
+3. Di TEMPA, buka Profil, bagian "AI dengan kunci API milikmu". Pastikan Penyedia AI berisi Gemini, tempel kuncinya, ketuk **Simpan kunci**, lalu **Uji kunci**.
+4. Bila muncul pesan bahwa kunci belum dibatasi, buka API Keys di Google AI Studio, pilih kuncimu, pilih **Restrict to Gemini API only**, lalu **Restrict key**.
+
+**Batas gratis.** Tingkat gratis punya batas permintaan per menit, per hari, dan jumlah token per menit. Google tidak menuliskan angka pastinya di dokumentasi; angka yang berlaku untukmu ada di halaman batas pemakaian Google AI Studio, dan bisa berubah. Batas dihitung per proyek Google, bukan per kunci, jadi membuat kunci baru di proyek yang sama tidak menambah jatah.
+
+**Saat batas habis.** Google menolak permintaan berikutnya. Di TEMPA, bila Gemini 3.8 Flash kehabisan jatah, aplikasi mencoba Gemini 3.1 Flash-Lite sekali. Bila keduanya habis, muncul pesan jatah habis dan fitur AI berhenti sementara; misi, latihan, kalori manual, dan semua fitur lain tetap jalan. Batas per menit pulih dalam semenit. Batas harian pulih tengah malam waktu Pasifik, yaitu sekitar pukul 15.00 WIB (sekitar 14.00 WIB saat Amerika memakai waktu musim panas).
+
+**Data di tingkat gratis.** Menurut ketentuan Gemini API, Google memakai pertanyaan dan jawaban di tingkat gratis untuk memperbaiki produknya, dan peninjau manusia bisa membaca, memberi catatan, dan memprosesnya setelah dilepas dari akun dan kuncimu. Google meminta pengguna tidak mengirim informasi sensitif, rahasia, atau pribadi ke layanan gratis. Bersama pertanyaanmu, TEMPA ikut mengirim ringkasan profil latihan (seperti umur, berat, target, dan kondisi tulang bila mode tulang aktif). Jadi jangan tulis nama lengkap, alamat, atau riwayat penyakit di Coach AI. Bila tidak nyaman, pakai Claude atau jangan pakai fitur AI.
+
+### Memakai Claude (berbayar)
 
 1. Buat akun di Claude Console (platform.claude.com), isi saldo, lalu buat kunci API.
 2. **Pasang batas belanja bulanan di Console** supaya tagihan tidak melewati anggaranmu.
-3. Di TEMPA, buka Profil, bagian "AI dengan kunci API milikmu". Tempel kuncinya, ketuk Simpan kunci, lalu Uji kunci.
-4. Pilih model: Sonnet 5.5 (bawaan, seimbang), Haiku 5.5 (paling hemat), atau Opus 5.5 (paling pintar, paling mahal). Bisa diganti kapan saja.
+3. Di TEMPA, pilih Penyedia AI Claude, tempel kuncinya, ketuk Simpan kunci, lalu Uji kunci. Bila Sonnet atau Opus menolak sebuah permintaan, aplikasi otomatis meminta jawaban dari model cadangan Anthropic.
 
-Kunci hanya disimpan di HP itu, tidak ikut file cadangan, dan hanya dikirim ke server Anthropic saat fitur AI dipakai. Jangan menaruh kunci di repository atau mengirimnya lewat obrolan. Bila Sonnet atau Opus menolak sebuah permintaan, aplikasi otomatis meminta jawaban dari model cadangan Anthropic.
+### Keamanan kunci
+
+Kunci Gemini dan kunci Claude disimpan terpisah, hanya di HP itu, tidak ikut file cadangan, dan hanya dikirim ke server Google atau Anthropic saat fitur AI dipakai. Jangan menaruh kunci di repository atau mengirimnya lewat obrolan. Bila kunci bocor, hapus di Google AI Studio atau Claude Console lalu buat yang baru.
+
+Sumber resmi: [batas pemakaian](https://ai.google.dev/gemini-api/docs/rate-limits), [harga dan tingkat gratis](https://ai.google.dev/gemini-api/docs/pricing), [ketentuan Gemini API](https://ai.google.dev/gemini-api/terms), [membuat kunci](https://ai.google.dev/gemini-api/docs/api-key).
 
 ## Pilihan 1: aplikasi web yang dipasang di layar utama (Android dan iPhone, gratis)
 
@@ -117,7 +138,7 @@ Di Xcode, pilih tim pengembang (Apple ID kamu) di bagian Signing, sambungkan iPh
 
 - Sudah: proyek Android berhasil dibuat dari folder ini dengan Capacitor 9 (termasuk pengaya notifikasi, berkas, dan bagikan), dan halaman aplikasinya lulus semua uji otomatis, termasuk uji data rusak, internet putus, mode ringan, dan versi HP.
 - Sudah: APK Android berhasil dibangun otomatis di GitHub Actions.
-- Sudah: fitur AI dengan kunci API diuji dengan server tiruan (streaming, model cadangan, kunci salah, saldo habis, tanpa internet), dan pembuat kunci tanda tangan diuji: hasilnya terbaca oleh keytool dengan alias `tempa` dan bisa menandatangani.
-- Belum: panggilan AI sungguhan dengan kunci asli, dan APK berkunci tetap, karena keduanya butuh kunci dan rahasia milikmu.
+- Sudah: fitur AI dengan kunci API Gemini dan Claude diuji dengan server tiruan (streaming, jatah gratis habis dan pindah ke Flash-Lite, model cadangan, kunci salah, kunci belum dibatasi, saldo habis, tanpa internet), dan pembuat kunci tanda tangan diuji: hasilnya terbaca oleh keytool dengan alias `tempa` dan bisa menandatangani.
+- Belum: panggilan AI sungguhan dengan kunci Gemini atau Claude asli, dan APK berkunci tetap, karena keduanya butuh kunci dan rahasia milikmu.
 - Belum: memasang di HP Android atau iPhone sungguhan, dan notifikasi HP sungguhan. Lingkungan tempat aplikasi ini dibuat tidak punya HP atau Mac.
 - Bila ada langkah yang gagal, kirim pesan galatnya ke Claude.
