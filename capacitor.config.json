@@ -1,0 +1,9 @@
+{
+  "appId": "id.tempa.latihan",
+  "appName": "Tempa",
+  "webDir": "www",
+  "backgroundColor": "#0b0807",
+  "android": { "backgroundColor": "#0b0807" },
+  "ios": { "backgroundColor": "#0b0807", "contentInset": "never" },
+  "plugins": { "LocalNotifications": { "iconColor": "#FF5A1F" } }
+}
