@@ -1,6 +1,6 @@
 # TEMPA versi unduhan: panduan membuat aplikasi Android dan iPhone
 
-Folder ini berisi TEMPA versi 1.6 yang bisa dipasang di HP di luar claude.ai. Isinya sama dengan versi di claude.ai, dengan beberapa perbedaan di bawah.
+Folder ini berisi TEMPA versi 1.7 yang bisa dipasang di HP di luar claude.ai. Isinya sama dengan versi di claude.ai, dengan beberapa perbedaan di bawah.
 
 ## Bedanya dengan versi claude.ai
 
@@ -20,7 +20,7 @@ Semua fitur lain tetap jalan: misi harian, XP dan peringkat, program latihan, mo
 ## Memperbarui aplikasi setiap ada versi baru
 
 - **Aplikasi web (Pilihan 1):** unggah ulang isi folder `www/` yang baru ke tempat yang sama. Saat dibuka lagi, TEMPA memunculkan pita "Versi baru TEMPA sudah siap" dengan tombol Muat ulang. Data tetap aman.
-- **APK Android (Pilihan 2 dan 3):** ganti isi repository atau folder dengan folder baru, bangun lagi APK-nya, lalu pasang di atas aplikasi lama. Data tetap ada selama aplikasi lama tidak dihapus dulu.
+- **APK Android (Pilihan 2 dan 3):** ganti isi repository atau folder dengan folder baru, bangun lagi APK-nya, lalu pasang di atas aplikasi lama. Data tetap ada selama aplikasi lama tidak dihapus dulu. Pemasangan di atas aplikasi lama hanya berhasil bila kedua APK ditandatangani dengan kunci yang sama, lihat bagian "Kunci tanda tangan tetap".
 - **iPhone (Pilihan 4):** salin folder baru, jalankan `npx cap sync ios`, lalu pasang ulang dari Xcode.
 - Untuk berjaga-jaga, simpan cadangan data dari Profil sebelum memperbarui.
 
@@ -47,11 +47,27 @@ Catatan: siapa pun yang tahu alamatnya bisa membuka aplikasi itu, tapi data lati
 1. Buat akun GitHub, lalu buat repository baru (boleh privat).
 2. Unggah seluruh isi folder ini, termasuk folder `.github` yang tersembunyi.
 3. Buka tab **Actions**, pilih "Bangun APK Android", lalu ketuk **Run workflow**. Tunggu sampai selesai (biasanya beberapa menit).
-4. Buka hasil run itu, unduh **tempa-apk**, lalu ekstrak untuk mendapat `app-debug.apk`.
+4. Buka hasil run itu, unduh **tempa-apk**, lalu ekstrak untuk mendapat `tempa.apk`.
 5. Kirim file APK ke HP Android, buka, dan izinkan "pasang dari sumber tidak dikenal" saat diminta.
 6. Saat TEMPA pertama dibuka, izinkan notifikasi supaya pengingat jalan walau aplikasi tertutup.
 
-APK ini versi uji (debug). Untuk dibagikan ke banyak orang atau masuk Play Store, perlu versi rilis yang ditandatangani dan akun Google Play Console (biaya sekali bayar 25 dolar AS).
+### Kunci tanda tangan tetap
+
+Tanpa pengaturan tambahan, GitHub membuat APK uji (debug) dengan kunci baru setiap kali, sehingga APK baru tidak bisa dipasang di atas yang lama. Agar setiap APK memakai kunci yang sama:
+
+1. Buat satu file kunci (keystore) dengan alias `tempa` dan satu kata sandi, lalu ubah file itu menjadi teks base64.
+2. Di repository, buka **Settings > Secrets and variables > Actions**, lalu tambahkan dua rahasia: `TEMPA_KEYSTORE_B64` (isi teks base64 tadi) dan `TEMPA_KEY_PASS` (kata sandinya). Ketik sendiri, jangan kirim lewat obrolan.
+3. Simpan file kunci dan kata sandinya di tempat aman. Bila hilang, pembaruan berikutnya tidak bisa dipasang di atas aplikasi lama.
+4. Sekali saja saat pindah dari APK uji ke APK berkunci tetap: simpan cadangan data dari Profil, hapus TEMPA lama, pasang yang baru, lalu pulihkan cadangan.
+
+### Pengingat di HP
+
+- Saat pertama dibuka, izinkan notifikasi. Di Profil ada kartu Pengingat untuk mengirim pengingat uji dan mengizinkan pengingat tepat waktu.
+- Bila pengingat telat atau tidak muncul, buka Pengaturan HP > Aplikasi > TEMPA > Baterai > Tanpa batasan. Di Xiaomi, Oppo, Vivo, dan Realme, aktifkan juga Mulai otomatis.
+- Buka TEMPA paling tidak sekali dalam dua minggu agar jadwal pengingat diperbarui.
+- Tombol kembali di HP menutup jendela misi dulu, lalu kembali ke Hari ini, lalu menyembunyikan aplikasi.
+
+APK debug adalah versi uji. Untuk dibagikan ke banyak orang atau masuk Play Store, perlu versi rilis yang ditandatangani dan akun Google Play Console (biaya sekali bayar 25 dolar AS).
 
 ## Pilihan 3: Android lewat Android Studio di komputer
 
@@ -88,5 +104,6 @@ Di Xcode, pilih tim pengembang (Apple ID kamu) di bagian Signing, sambungkan iPh
 ## Yang sudah dan belum dicek
 
 - Sudah: proyek Android berhasil dibuat dari folder ini dengan Capacitor 9 (termasuk pengaya notifikasi, berkas, dan bagikan), dan halaman aplikasinya lulus semua uji otomatis, termasuk uji data rusak, internet putus, mode ringan, dan versi HP.
-- Belum: membangun APK sampai selesai, memasang di HP Android atau iPhone sungguhan, dan notifikasi HP sungguhan. Lingkungan tempat aplikasi ini dibuat tidak punya Android SDK, Mac, atau HP.
+- Sudah: APK Android berhasil dibangun otomatis di GitHub Actions.
+- Belum: memasang di HP Android atau iPhone sungguhan, dan notifikasi HP sungguhan. Lingkungan tempat aplikasi ini dibuat tidak punya HP atau Mac.
 - Bila ada langkah yang gagal, kirim pesan galatnya ke Claude.
