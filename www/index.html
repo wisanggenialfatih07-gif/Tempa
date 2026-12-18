@@ -416,6 +416,12 @@ html.lite .sysw{background:rgba(3,2,2,.82)}
   <p>Tidak ada jam latihan tetap. Aplikasi mengingatkan lewat pita di halaman mulai jam 17.00 dan jam 21.00 bila misi belum selesai, tapi hanya selama halamannya terbuka. Supaya tetap diingatkan saat halaman tertutup, simpan pengingat harian ke kalender ponselmu.</p>
   <div class="row"><button id="ics">Simpan pengingat harian ke kalender (.ics)</button><button class="ghost" id="notif">Aktifkan notifikasi saat halaman terbuka</button></div>
   <p class="note" id="remst"></p>
+  <div id="nativerem" class="hide" style="margin-top:12px">
+   <p class="muted" id="nrstat">Memeriksa pengingat HP…</p>
+   <div class="row"><button class="ghost" id="ntest">Kirim pengingat uji</button><button class="ghost" id="nexact">Izinkan pengingat tepat waktu</button></div>
+   <p class="note" id="nrmsg"></p>
+   <p class="note">Kalau pengingat tidak muncul: buka Pengaturan HP, pilih Aplikasi, pilih TEMPA, lalu di bagian Baterai pilih Tanpa batasan atau matikan optimasi baterai. Di HP Xiaomi, Oppo, Vivo, dan Realme, nyalakan juga Mulai otomatis bila ada.</p>
+  </div>
  </div>
  <h2>Pembaruan aplikasi</h2>
  <div class="card" id="changes"></div>
@@ -527,9 +533,10 @@ const wt=()=>Object.assign({},isW()?WTW:WTP,boneWT());
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
 const dDiff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
 const caT=()=>P&&+P.usia>=50?1200:1000;
-const VER='1.6';
+const VER='1.7';
 const STANDALONE=!(self.claude&&self.claude.use);
 const CHANGES=[
+ ['1.7',['Tombol kembali di HP Android menutup jendela misi lebih dulu, lalu kembali ke Hari ini','Pengingat HP lebih andal: kanal notifikasi sendiri, pengingat uji, dan panduan penghemat baterai di Profil','Pengingat tidak lagi membuka layar pengaturan HP dengan sendirinya','Pesan pengingat untuk membuka aplikasi sebelum jadwal pengingat dua minggu habis']],
  ['1.6',['Lebih lancar di HP lama: mode efek ringan otomatis, bisa diatur di Profil','Data lama atau rusak dirapikan otomatis supaya aplikasi tidak macet','Tidak lagi tertahan di layar memuat saat internet putus','Halaman tidak melompat ke atas saat data disegarkan, simpan profil tidak bisa terketuk dua kali','Versi aplikasi HP: simpan cadangan lewat menu bagikan, izin notifikasi tidak ditanyakan berulang, tampilan pas di layar berponi']],
  ['1.5',['Tampilan baru yang lebih rapi dan nyaman di HP','Jendela sistem layar penuh untuk misi harian, naik level, peringatan, dan sesi selesai, bisa diatur atau dimatikan di Profil','Penangkal galat: bila satu bagian bermasalah, aplikasi tetap berjalan dan datamu aman','Simpan cadangan dan pulihkan data','Versi unduhan untuk Android dan iPhone disiapkan terpisah']],
  ['1.4',['Mode kesehatan tulang untuk skoliosis, tulang rapuh, dan nyeri punggung, dengan program terpisah laki-laki dan perempuan','Tantangan baru setiap siklus 4 minggu, evaluasi bulanan, serta rekap dan tantangan tahunan yang makin naik','Tombol berhenti bila nyeri di setiap sesi','Perbaikan: misi tebusan berakhir setelah 3 hari, data disegarkan saat aplikasi dibuka lagi, dan sesi tetap bisa dikerjakan setelah program selesai']],
@@ -1086,6 +1093,7 @@ function rYear(){
 let dirty=false;$('#pform').addEventListener('input',()=>dirty=true);
 const PF=['nama','jk','tulang','usia','tinggi','berat','pinggang','aktif','tujuan','durasi','tiang','nada','sysw','efek'];
 function rProfil(){
+ rNativeRem();
  if(P){
   $('#ptitle').textContent='Profil dan target';$('#psub').textContent='Ubah data lalu simpan untuk menghitung ulang target. Tingkat gerakan tidak berubah kecuali kamu centang di bawah.';
   if(!dirty){PF.forEach(k=>{if(P[k]!=null)$('#p'+k).value=P[k]});if(P.test){$('#ppush').value=P.test.push;$('#psquat').value=P.test.squat;$('#pplank').value=P.test.plank;$('#ppull').value=P.test.pull}}
@@ -1095,7 +1103,7 @@ function rProfil(){
  $('#datanote').textContent=STANDALONE?'Data tersimpan di HP ini saja, tetap bisa dipakai tanpa internet. Simpan cadangan secara berkala.':S.db?'Data tersimpan di akun claude.ai kamu, jadi ikut terbawa saat membuka aplikasi ini di perangkat lain.':'Data tersimpan di browser perangkat ini saja.';
  $('#ics').classList.toggle('hide',!S.dl&&!STANDALONE);
  $('#changes').innerHTML=CHANGES.map(([v,a],i)=>`<details${i?'':' open'}><summary><b>Versi ${v}</b>${i?'':' · terbaru'}</summary><ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')+'<p class="note">Program, tantangan, dan target berkembang otomatis setiap siklus 4 minggu dan setiap tahun dari datamu. Perbaikan dan fitur baru dicatat di daftar ini setiap kali aplikasi diperbarui.</p>';
- $('#remst').textContent=S.dl||STANDALONE?(NATIVE()?'Versi aplikasi ini memakai notifikasi HP sungguhan jam 17.00 dan 21.00 selama misi belum selesai.':''):'Simpan ke kalender tidak tersedia di tampilan ini.';
+ $('#remst').textContent=S.dl||STANDALONE?(NATIVE()?'Versi aplikasi ini memakai notifikasi HP sungguhan jam 07.00, 17.00, dan 21.00 selama misi belum selesai.':''):'Simpan ke kalender tidak tersedia di tampilan ini.';
  if(P&&!P.sysw)$('#psysw').value='semua';
  if(P&&!P.efek)$('#pefek').value='auto';
 }
@@ -1153,6 +1161,14 @@ function icsText(){
 }
 $('#ics').onclick=async()=>{if(!P){flash('Isi profil dulu.');return}if(!S.dl){if(weekNo()>+P.durasi){$('#remst').textContent='Program sudah selesai. Mulai ulang program di bawah dulu.';return}const ok=await saveFile('jadwal-latihan.ics',icsText(),'text/calendar');$('#remst').textContent=ok?'File kalender dibuat. Buka file itu untuk menambahkan pengingat ke kalender HP.':'File tidak bisa dibuat di perangkat ini.';return}if(weekNo()>+P.durasi){$('#remst').textContent='Program sudah selesai. Mulai ulang program di bawah dulu, lalu simpan pengingat lagi.';return}const txt=icsText();try{try{await S.dl.save({filename:'jadwal-latihan.ics',data:new Blob([txt],{type:'text/calendar'})})}catch(e){if(e&&e.name==='TypeError')await S.dl.save({filename:'jadwal-latihan.ics',data:txt});else throw e}$('#remst').textContent='File kalender disimpan. Buka di ponselmu untuk menambahkan pengingat harian jam 07.00 (misi aktif) dan 20.00 (cek misi). Hapus yang jam 20.00 kalau tidak perlu.'}catch(e){$('#remst').textContent='File tidak tersimpan. Coba lagi.'}};
 let notifOK=false,remindMem='';
+$('#nexact').onclick=async()=>{const LN=capPlug('LocalNotifications');if(!LN)return;try{await LN.changeExactNotificationSetting()}catch(e){}await nativeScheduleNow(true);rNativeRem()};
+$('#ntest').onclick=async()=>{const LN=capPlug('LocalNotifications'),m=$('#nrmsg');if(!LN)return;const b=$('#ntest');b.disabled=true;
+ try{const ok=await nativeScheduleNow(true);if(!ok){m.textContent='Izin notifikasi belum diberikan. Buka Pengaturan HP, pilih aplikasi TEMPA, lalu izinkan notifikasi.';return}
+  const ex=await nExact(LN);await LN.schedule({notifications:[{id:1991,title:'TEMPA · Pengingat uji',body:'Kalau pesan ini muncul, pengingat di HP-mu berjalan.',channelId:NCH,isExactNotification:ex,schedule:{at:new Date(Date.now()+10000),allowWhileIdle:true}}]});
+  m.textContent='Pengingat uji muncul sekitar 10 detik lagi. Kunci layar lalu tunggu. Kalau tidak muncul, ikuti langkah baterai di bawah.'}
+ catch(e){console.error(e);m.textContent='Pengingat uji gagal dikirim. Coba lagi.'}finally{b.disabled=false;rNativeRem()}};
+function backAct(){if(swOn){swClose();return true}const v=location.hash.slice(1);if(P&&v&&v!=='hari-ini'&&VIEWS.includes(v)){location.hash='hari-ini';return true}return false}
+(function(){if(!NATIVE())return;const A=capPlug('App');if(!A||!A.addListener)return;try{A.addListener('backButton',()=>{try{if(backAct())return;if(A.minimizeApp)A.minimizeApp().catch(()=>{});else if(A.exitApp)A.exitApp()}catch(e){console.error(e)}})}catch(e){console.error(e)}})();
 $('#notif').onclick=async()=>{if(NATIVE()){const ok=await nativeScheduleNow(true);$('#remst').textContent=ok?'Notifikasi HP aktif: pengingat jam 07.00, 17.00, dan 21.00 selama misi belum selesai.':'Izin notifikasi belum diberikan. Buka Pengaturan HP, pilih aplikasi Tempa, lalu izinkan notifikasi.';return}try{if(!('Notification' in window))throw 0;const r=await Notification.requestPermission();notifOK=r==='granted';$('#remst').textContent=notifOK?'Notifikasi aktif selama halaman ini terbuka.':'Browser tidak mengizinkan notifikasi di sini. Pengingat tetap muncul sebagai pita hijau di halaman Hari ini.'}catch(e){$('#remst').textContent='Notifikasi browser tidak didukung di tampilan ini. Pengingat tetap muncul sebagai pita hijau di halaman Hari ini saat halaman terbuka.'}};
 function checkRemind(){
  if(!P)return;const n=new Date(),d=today(),t=typeFor(n);if(!t||H.list.some(h=>h.d===d)||G.days[d]?.sick)return;
@@ -1318,18 +1334,31 @@ function normAll(){
  if(F)fixF(F);
 }
 function NATIVE(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
+const NCH='tempa-misi';
+async function nChan(LN){if(nChan.ok)return;try{await LN.createChannel({id:NCH,name:'Misi harian',description:'Pengingat misi latihan TEMPA',importance:4,visibility:1,vibration:true});nChan.ok=true}catch(e){}}
+async function nExact(LN){try{const r=await LN.checkExactNotificationSetting();return !!r&&r.exact_alarm==='granted'}catch(e){return false}}
+async function rNativeRem(){
+ const box=$('#nativerem');if(!box)return;if(!NATIVE()){box.classList.add('hide');return}box.classList.remove('hide');
+ const LN=capPlug('LocalNotifications'),st=$('#nrstat');if(!LN){st.textContent='Pengingat HP tidak tersedia di perangkat ini.';return}
+ try{const p=await LN.checkPermissions();const ex=await nExact(LN);const ok=p&&p.display==='granted';
+  st.textContent=!ok?'Notifikasi untuk TEMPA belum diizinkan.':ex?'Pengingat HP aktif dan tepat waktu.':'Pengingat HP aktif, tapi bisa telat beberapa menit karena izin pengingat tepat waktu belum diberikan.';
+  $('#nexact').classList.toggle('hide',ok&&ex);
+ }catch(e){st.textContent='Status pengingat tidak bisa dibaca.'}
+}
 let nsT=0;
 function nativeSchedule(){clearTimeout(nsT);nsT=setTimeout(nativeScheduleNow,400)}
 async function nativeScheduleNow(force){
  try{
   if(!NATIVE()||!P)return;const C2=window.Capacitor,LN=(C2.Plugins&&C2.Plugins.LocalNotifications)||(C2.registerPlugin&&C2.registerPlugin('LocalNotifications'));if(!LN)return;
   const perm=await LN.checkPermissions();if(perm.display!=='granted'){if(!permAskOk(force))return false;permAsked();const r=await LN.requestPermissions();if(r.display!=='granted')return false}
+  await nChan(LN);const ex=await nExact(LN);
   const pend=await LN.getPending();if(pend.notifications&&pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
   const keras=P.nada!=='seimbang'&&!isBone(),list=[],now=new Date();
   for(let i=0;i<14;i++){const day=addD(today(),i),dd=pd(day),t=typeFor(dd);
    if(i===0&&(H.list.some(h=>h.d===day)||G.days[day]?.sick))continue;
-   [[7,'Misi harian aktif',t?`${keras?'Sesi '+t+' menunggu. Tidak ada yang akan melakukannya untukmu.':'Sesi '+t+' hari ini, cukup 30 menit.'}`:'Hari pemulihan: jalan 20 menit dan peregangan.'],[17,keras?'Misi utama belum selesai':'Pengingat latihan',t?`Sesi ${t}: ${wt()[t]?.n||''}. Mulai sekarang.`:'Jangan lupa pemulihan aktif hari ini.'],[21,keras?'Misi hampir gagal':'Sisa 3 jam',keras?'Kurang dari 3 jam sebelum hari ditutup. Selesaikan atau rantai putus.':'Sesi singkat 20 menit tetap dihitung.']].forEach(([h,title,body],j)=>{const at=new Date(dd);at.setHours(h,0,0,0);if(at>now)list.push({id:1000+i*10+j,title:'TEMPA · '+title,body,schedule:{at,allowWhileIdle:true}})});
+   [[7,'Misi harian aktif',t?`${keras?'Sesi '+t+' menunggu. Tidak ada yang akan melakukannya untukmu.':'Sesi '+t+' hari ini, cukup 30 menit.'}`:'Hari pemulihan: jalan 20 menit dan peregangan.'],[17,keras?'Misi utama belum selesai':'Pengingat latihan',t?`Sesi ${t}: ${wt()[t]?.n||''}. Mulai sekarang.`:'Jangan lupa pemulihan aktif hari ini.'],[21,keras?'Misi hampir gagal':'Sisa 3 jam',keras?'Kurang dari 3 jam sebelum hari ditutup. Selesaikan atau rantai putus.':'Sesi singkat 20 menit tetap dihitung.']].forEach(([h,title,body],j)=>{const at=new Date(dd);at.setHours(h,0,0,0);if(at>now)list.push({id:1000+i*10+j,title:'TEMPA · '+title,body,channelId:NCH,isExactNotification:ex,schedule:{at,allowWhileIdle:true}})});
   }
+  {const at=pd(addD(today(),13));at.setHours(19,30,0,0);list.push({id:1990,title:'TEMPA · Buka sebentar',body:'Buka TEMPA sekali agar pengingat dua minggu ke depan tetap berjalan.',channelId:NCH,isExactNotification:ex,schedule:{at,allowWhileIdle:true}})}
   if(list.length)await LN.schedule({notifications:list});return true;
  }catch(e){console.error(e);return false}
 }
