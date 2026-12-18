@@ -347,6 +347,7 @@ html.lite .sysw{background:rgba(3,2,2,.82)}
  <h2>Contoh menu sesuai targetmu</h2>
  <div class="grid" id="menu"></div>
  <div class="card" style="margin-top:14px" id="ai-menu-card"><h3>Menu harian dari AI</h3><p class="muted">Tulis selera atau batasanmu (opsional), lalu minta menu satu hari yang pas dengan target kalori dan protein.</p><input id="menupref" placeholder="Misal: tidak suka ikan, budget hemat, ada telur dan tempe di rumah"><div class="row" style="margin-top:8px"><button id="menubtn">Buat menu</button><span class="muted" id="menust"></span></div><div class="aibox hide" id="menuout"></div></div>
+ <p class="note hide" id="aimakanhint">Hitung kalori dan menu harian dengan AI bisa dinyalakan dengan kunci API milikmu di Profil, bagian AI dengan kunci API milikmu.</p>
 </div></section>
 
 <!-- PROGRES -->
@@ -422,6 +423,20 @@ html.lite .sysw{background:rgba(3,2,2,.82)}
    <p class="note" id="nrmsg"></p>
    <p class="note">Kalau pengingat tidak muncul: buka Pengaturan HP, pilih Aplikasi, pilih TEMPA, lalu di bagian Baterai pilih Tanpa batasan atau matikan optimasi baterai. Di HP Xiaomi, Oppo, Vivo, dan Realme, nyalakan juga Mulai otomatis bila ada.</p>
   </div>
+ </div>
+ <div id="aikeybox" class="hide">
+ <h2>AI dengan kunci API milikmu</h2>
+ <div class="card">
+  <p>Di versi unduhan, Coach AI, hitung kalori, dan menu AI berjalan dengan kunci API Claude milikmu sendiri. Biayanya ditagih ke akun Claude Console milikmu (platform.claude.com), terpisah dari langganan claude.ai.</p>
+  <p class="note" style="color:var(--warn,#ffb547)"><b>Penting:</b> pasang batas belanja bulanan di Claude Console sebelum memakai kunci ini, supaya tagihan tidak melewati anggaranmu.</p>
+  <div class="grid" style="margin-top:10px">
+   <div><label for="aimodel">Model AI</label><select id="aimodel"><option value="claude-sonnet-5-5">Sonnet 5.5 (bawaan, seimbang)</option><option value="claude-haiku-5-5">Haiku 5.5 (paling hemat)</option><option value="claude-opus-5-5">Opus 5.5 (paling pintar, paling mahal)</option></select></div>
+   <div><label for="aikeyin">Kunci API</label><input id="aikeyin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tempel kunci API (sk-ant-…)"></div>
+  </div>
+  <div class="row" style="margin-top:10px"><button id="aikeysave">Simpan kunci</button><button class="ghost" id="aikeytest">Uji kunci</button><button class="ghost" id="aikeydel">Hapus kunci</button></div>
+  <p class="note" id="aikeyst"></p>
+  <p class="note">Kunci disimpan hanya di HP ini, tidak ikut file cadangan, dan hanya dikirim ke server Anthropic saat kamu memakai fitur AI. Jangan bagikan kunci ini ke siapa pun. Bila menurutmu kunci bocor, hapus kunci itu di Claude Console lalu buat yang baru.</p>
+ </div>
  </div>
  <h2>Pembaruan aplikasi</h2>
  <div class="card" id="changes"></div>
@@ -533,9 +548,10 @@ const wt=()=>Object.assign({},isW()?WTW:WTP,boneWT());
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
 const dDiff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
 const caT=()=>P&&+P.usia>=50?1200:1000;
-const VER='1.7';
+const VER='1.8';
 const STANDALONE=!(self.claude&&self.claude.use);
 const CHANGES=[
+ ['1.8',['Coach AI, hitung kalori, dan menu AI kini jalan di versi unduhan dengan kunci API Claude milikmu sendiri','Pilihan model AI di Profil: Sonnet 5.5 (bawaan), Haiku 5.5, atau Opus 5.5','Pesan galat AI lebih jelas: kunci ditolak, saldo habis, server sibuk, atau tanpa internet']],
  ['1.7',['Tombol kembali di HP Android menutup jendela misi lebih dulu, lalu kembali ke Hari ini','Pengingat HP lebih andal: kanal notifikasi sendiri, pengingat uji, dan panduan penghemat baterai di Profil','Pengingat tidak lagi membuka layar pengaturan HP dengan sendirinya','Pesan pengingat untuk membuka aplikasi sebelum jadwal pengingat dua minggu habis']],
  ['1.6',['Lebih lancar di HP lama: mode efek ringan otomatis, bisa diatur di Profil','Data lama atau rusak dirapikan otomatis supaya aplikasi tidak macet','Tidak lagi tertahan di layar memuat saat internet putus','Halaman tidak melompat ke atas saat data disegarkan, simpan profil tidak bisa terketuk dua kali','Versi aplikasi HP: simpan cadangan lewat menu bagikan, izin notifikasi tidak ditanyakan berulang, tampilan pas di layar berponi']],
  ['1.5',['Tampilan baru yang lebih rapi dan nyaman di HP','Jendela sistem layar penuh untuk misi harian, naik level, peringatan, dan sesi selesai, bisa diatur atau dimatikan di Profil','Penangkal galat: bila satu bagian bermasalah, aplikasi tetap berjalan dan datamu aman','Simpan cadangan dan pulihkan data','Versi unduhan untuk Android dan iPhone disiapkan terpisah']],
@@ -568,6 +584,61 @@ const fby=n=>FOOD.find(f=>f.n===n);
 
 /* ---------- penyimpanan ---------- */
 const S={db:null,uid:null,ai:null,dl:null};
+/* ---------- AI dengan kunci API milik pengguna (versi unduhan) ---------- */
+const AIM={'claude-sonnet-5-5':'Sonnet 5.5','claude-haiku-5-5':'Haiku 5.5','claude-opus-5-5':'Opus 5.5'};
+const AIM_DEF='claude-sonnet-5-5';
+function aiKey(){try{return (localStorage.getItem('kal:apikey')||'').trim()}catch(e){return ''}}
+function aiModel(){let m='';try{m=localStorage.getItem('kal:aimodel')||''}catch(e){}return AIM[m]?m:AIM_DEF}
+function aiErr(code,msg){const e=new Error(msg||code);e.code=code;return e}
+function aiMsg(e,d){const c=e&&e.code;return c==='rate_limited'?'Batas pemakaian AI tercapai sebentar. Coba lagi beberapa menit lagi.':c==='not_granted'?(STANDALONE?'Pasang kunci API dulu di Profil, bagian AI dengan kunci API milikmu.':'Akses AI tidak diizinkan di tampilan ini.'):c==='bad_key'?'Kunci API ditolak. Periksa atau ganti kuncimu di Profil.':c==='billing'?'Saldo atau batas belanja akun Claude Console-mu habis. Cek di Claude Console.':c==='refusal'?'AI tidak mau menjawab permintaan ini. Coba ubah kata-katanya.':c==='network'||c==='timeout'?'Tidak ada internet atau server terlalu lama menjawab. Coba lagi.':c==='overloaded'?'Server AI sedang sibuk. Coba lagi sebentar lagi.':d}
+async function claudeCall(input,opt){
+ opt=opt||{};const key=aiKey();if(!key)throw aiErr('not_granted');
+ const model=aiModel();
+ const messages=typeof input==='string'?[{role:'user',content:input}]:(input||[]).map(m=>({role:m.role==='assistant'?'assistant':'user',content:String(m.content||'')}));
+ const body={model,max_tokens:opt.max||2000,messages,output_config:{effort:'low'}};
+ const headers={'x-api-key':key,'anthropic-version':'2026-10-21','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'};
+ if(model!=='claude-haiku-5-5'){headers['anthropic-beta']='server-side-fallback-2026-07-01';body.fallbacks='default'}
+ const onText=typeof opt.onText==='function'?opt.onText:null;if(onText)body.stream=true;
+ const ctl=typeof AbortController!=='undefined'?new AbortController():null;let timedOut=false;const tm=setTimeout(()=>{timedOut=true;try{ctl&&ctl.abort()}catch(e){}},150000);
+ try{
+  let res;
+  try{res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers,body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})}catch(e){throw aiErr(timedOut?'timeout':'network')}
+  if(!res.ok){
+   let t='',m='';try{const j=await res.json();t=(j&&j.error&&j.error.type)||'';m=(j&&j.error&&j.error.message)||''}catch(e){}
+   const st=res.status;
+   throw aiErr(st===401||st===403||t==='authentication_error'||t==='permission_error'?'bad_key':/credit|billing|balance|spend/i.test(m)||st===402?'billing':st===429||t==='rate_limit_error'?'rate_limited':st===529||st>=500||t==='overloaded_error'?'overloaded':'http',t);
+  }
+  if(!onText){
+   const j=await res.json();
+   if(j&&j.stop_reason==='refusal')throw aiErr('refusal');
+   const text=((j&&j.content)||[]).filter(b=>b&&b.type==='text').map(b=>b.text||'').join('');
+   return {text};
+  }
+  let text='',stop=null,buf='',err=null;
+  const handle=ev=>{
+   if(!ev||!ev.type)return;
+   if(ev.type==='content_block_start'&&ev.content_block&&ev.content_block.type==='fallback'){text=''}
+   else if(ev.type==='content_block_delta'&&ev.delta&&ev.delta.type==='text_delta'){text+=ev.delta.text||'';try{onText({text})}catch(e){}}
+   else if(ev.type==='message_delta'&&ev.delta&&ev.delta.stop_reason){stop=ev.delta.stop_reason}
+   else if(ev.type==='error'){const t=(ev.error&&ev.error.type)||'';err=aiErr(t==='overloaded_error'?'overloaded':t==='rate_limit_error'?'rate_limited':'http',t)}
+  };
+  const feed=chunk=>{buf+=chunk;let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).replace(/\r$/,'');buf=buf.slice(i+1);if(line.startsWith('data:')){const d=line.slice(5).trim();if(d&&d!=='[DONE]'){try{handle(JSON.parse(d))}catch(e){}}}}};
+  if(res.body&&res.body.getReader&&typeof TextDecoder!=='undefined'){
+   const rd=res.body.getReader(),dec=new TextDecoder();
+   for(;;){let r;try{r=await rd.read()}catch(e){throw aiErr(timedOut?'timeout':'network')}if(r.done)break;feed(dec.decode(r.value,{stream:true}))}
+   feed(dec.decode()+'\n');
+  }else feed((await res.text())+'\n');
+  if(err)throw err;
+  if(stop==='refusal')throw aiErr('refusal');
+  return {text};
+ }finally{clearTimeout(tm)}
+}
+function aiLocal(){
+ if(!STANDALONE||!aiKey())return null;
+ const f=(input,opt)=>claudeCall(input,opt);
+ f.json=async p=>{const r=await claudeCall(p+'\n\nBalas hanya dengan JSON yang valid, tanpa teks lain.',{max:2000});const m=(r.text||'').match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:'{}')};
+ f.local=true;return f;
+}
 const lk=k=>'kal:'+k;
 async function sget(k){
  if(S.db){
@@ -799,7 +870,7 @@ function rMakan(){
  $('#air').textContent=F?.air||0;
  search();rMenu(c);
  rBoneFood();
- $('#ai-food-card').classList.toggle('hide',!S.ai);$('#ai-menu-card').classList.toggle('hide',!S.ai);
+ $('#ai-food-card').classList.toggle('hide',!S.ai);$('#ai-menu-card').classList.toggle('hide',!S.ai);$('#aimakanhint').classList.toggle('hide',!!S.ai||!STANDALONE);
 }
 function search(){
  const q=$('#fq').value.trim().toLowerCase();
@@ -870,7 +941,7 @@ function context(){
 function tone(){return isBone()?'Gaya bicaramu tenang, sabar, dan menyemangati tanpa menghukum, karena pengguna memakai mode kesehatan tulang.':P&&P.nada==='seimbang'?'Gaya bicaramu tegas tapi hangat dan santai, seperti pelatih yang peduli.':'Gaya bicaramu seperti instruktur keras: pendek, tegas, menuntut, memakai kalimat perintah, angka konkret dan tenggat (misalnya sebelum jam 21.00). Tekan rasa malas dan alasan, tantang pengguna untuk menyelesaikan misi, dan ingatkan apa taruhannya (rantai hari, XP, versi dirinya besok). Tekanan itu untuk membakar semangat: jangan pernah menghina tubuh, wajah, atau harga diri pengguna, jangan memaki, dan jangan mempermalukan.'}
 function sys(){return `Kamu adalah pelatih di aplikasi latihan kalistenik rumahan yang memakai sistem misi harian bernama Tempa (misi, XP, level, peringkat, rantai hari, misi tebusan). ${tone()} Selalu jawab dalam bahasa Indonesia, singkat (maksimal sekitar 120 kata kecuali diminta rinci), tanpa markdown tebal. Beri arahan praktis tanpa alat di rumah. Untuk kalori, beri angka perkiraan per porsi yang umum di Indonesia. BATAS KESELAMATAN yang mengalahkan gaya bicara: jika pengguna menyebut sakit, demam, cedera, nyeri tajam, pusing, sesak, atau kondisi medis, langsung ganti nada jadi tenang, suruh istirahat dan periksa ke tenaga medis bila tidak membaik, dan sarankan menandai hari itu sebagai sakit di aplikasi supaya misi dibekukan tanpa hukuman. Jangan pernah menyuruh menahan lapar, puasa ekstrem, makan di bawah target kalori aplikasi, olahraga berlebihan sebagai hukuman makan, atau memuntahkan makanan. Jangan mendiagnosis penyakit.${isBone()?` MODE KESEHATAN TULANG aktif (kondisi: ${KON[P.tulang]}). Beri saran gerak pendukung umum yang ringan dan berdampak rendah: mobilitas, postur, penguatan inti dan punggung, keseimbangan, napas, jalan kaki. Jangan menjanjikan menyembuhkan, meluruskan tulang belakang, atau membalik skoliosis atau osteoporosis. Jangan menyarankan lompatan, beban berat, membungkuk dalam, atau memutar tulang belakang dengan paksa. Selalu anjurkan konsultasi dokter atau fisioterapis untuk program yang sesuai kondisinya, dan sebut tanda bahaya (nyeri menjalar, kebas, kelemahan, nyeri malam hebat) bila relevan. Untuk makanan, tekankan kalsium sekitar ${caT()} mg, vitamin D, dan protein cukup; suplemen hanya atas saran dokter.`:''}\n\n${context()}`}
 function rCoach(){
- $('#noai').classList.toggle('hide',!!S.ai);if(STANDALONE)$('#noai').textContent='Coach AI memakai AI dari akun Claude, jadi hanya berjalan di versi claude.ai. Di versi unduhan ini, semua fitur lain tetap jalan, termasuk tanpa internet.';
+ $('#noai').classList.toggle('hide',!!S.ai);if(STANDALONE)$('#noai').innerHTML='Coach AI di versi unduhan memakai kunci API Claude milikmu. Pasang kuncinya di <a href="#profil">Profil</a>, bagian AI dengan kunci API milikmu. Semua fitur lain tetap jalan, termasuk tanpa internet.';
  const box=$('#chat');
  box.innerHTML=C.m.length?'':(isBone()?'<div class="msg a">Saya pelatihmu. Mode kesehatan tulang aktif, jadi kita bergerak pelan dan aman. Tanya soal gerakan, makanan, atau misi hari ini.</div>':P&&P.nada==='seimbang'?'<div class="msg a">Saya pelatihmu. Tanya soal gerakan, menu, kalori, atau misi hari ini.</div>':'<div class="msg a">Saya pelatihmu. Saya di sini bukan untuk menghiburmu, tapi untuk memastikan misimu selesai. Laporkan, atau tanyakan.</div>');
  C.m.forEach(m=>{const d=document.createElement('div');d.className='msg '+(m.r==='user'?'u':'a');d.textContent=m.c;box.appendChild(d)});
@@ -892,7 +963,7 @@ async function ask(){
  try{
   const r=await S.ai(hist,{cache:false,onText:({text})=>{d.textContent=text.replace(/\*\*/g,'');box.scrollTop=box.scrollHeight}});
   const a=(r.text||'').replace(/\*\*/g,'');d.textContent=a;C.m.push({r:'assistant',c:a});C.m=C.m.slice(-40);sset('chat',C);
- }catch(e){d.textContent=e&&e.code==='rate_limited'?'Batas pemakaian AI tercapai sebentar. Coba lagi beberapa menit lagi.':e&&e.code==='not_granted'?'Akses AI tidak diizinkan di tampilan ini.':'Maaf, jawaban gagal dimuat. Coba lagi.';C.m.pop();if(!$('#chatin').value)$('#chatin').value=q;}
+ }catch(e){d.textContent=aiMsg(e,'Maaf, jawaban gagal dimuat. Coba lagi.');C.m.pop();if(!$('#chatin').value)$('#chatin').value=q;}
  busy=false;$('#chatbtn').disabled=false;
 }
 $('#chatf').addEventListener('submit',e=>{e.preventDefault();ask()});
@@ -904,21 +975,21 @@ $('#aifoodbtn').onclick=async()=>{
  const st=$('#aifoodst'),btn=$('#aifoodbtn');btn.disabled=true;st.textContent='Menghitung…';$('#aifoodres').innerHTML='';
  const prompt=`Perkirakan kandungan gizi makanan/minuman berikut sesuai porsi umum di Indonesia. Teks pengguna: """${q}"""\nBalas HANYA JSON tanpa teks lain dengan bentuk: {"items":[{"n":"nama makanan","porsi":"keterangan porsi","kcal":angka,"p":gram protein,"c":gram karbohidrat,"f":gram lemak}]}. Pecah per makanan. Angka bulat.`;
  try{
-  let v;try{v=await S.ai.json(prompt)}catch(e){if(e&&(e.code==='rate_limited'||e.code==='not_granted'))throw e;const r=await S.ai(prompt);v=JSON.parse((r.text.match(/\{[\s\S]*\}/)||['{}'])[0])}
+  let v;try{v=await S.ai.json(prompt)}catch(e){if(e&&e.code)throw e;const r=await S.ai(prompt);v=JSON.parse((r.text.match(/\{[\s\S]*\}/)||['{}'])[0])}
   const items=(v&&Array.isArray(v.items)?v.items:[]).map(x=>({n:String(x.n||'Makanan').slice(0,60),u:String(x.porsi||'porsi').slice(0,40),kcal:num(x.kcal),p:num(x.p),c:num(x.c),f:num(x.f)})).filter(x=>x.kcal>0);
   if(!items.length){st.textContent='Tidak bisa diperkirakan. Coba tulis lebih jelas.';btn.disabled=false;return}
   const tot=items.reduce((a,x)=>a+x.kcal,0);st.textContent=`Perkiraan total ${r0(tot)} kkal`;
   const ul=$('#aifoodres');ul.innerHTML='';
   items.forEach(x=>{const li=document.createElement('li');const sp=document.createElement('span');sp.className='nm';sp.textContent=`${x.n} (${x.u}) · ${r0(x.kcal)} kkal · P ${r0(x.p)} g`;const b=document.createElement('button');b.className='small';b.textContent='Tambah';b.onclick=()=>{addFood({...x,q:1,meal:$('#meal').value});b.textContent='Ditambahkan';b.disabled=true};li.append(sp,b);ul.appendChild(li)});
   const li=document.createElement('li');const all=document.createElement('button');all.textContent='Tambah semua';all.onclick=()=>{items.forEach(x=>F.items.push({...x,q:1,meal:$('#meal').value}));sset(fkey(),F);$('#aifood').value='';rMakan();$('#aifoodres').innerHTML='';$('#aifoodst').textContent='Semua ditambahkan.'};li.appendChild(all);ul.appendChild(li);
- }catch(e){st.textContent=e&&e.code==='rate_limited'?'Batas AI tercapai, coba lagi nanti.':'Gagal menghitung. Coba lagi.'}
+ }catch(e){st.textContent=aiMsg(e,'Gagal menghitung. Coba lagi.')}
  btn.disabled=false;
 };
 $('#menubtn').onclick=async()=>{
  if(!S.ai||!P)return;const c=calc(P),out=$('#menuout'),st=$('#menust'),btn=$('#menubtn');btn.disabled=true;st.textContent='Menyusun…';out.classList.remove('hide');out.textContent='';
  const pref=$('#menupref').value.trim();
  try{const r=await S.ai(`Susun menu makan satu hari untuk ${isW()?'perempuan':'laki-laki'} Indonesia yang latihan kalistenik di rumah. Target ${c.kcal} kkal, protein ${c.pro} g, karbo ${c.carb} g, lemak ${c.fat} g. Tujuan: ${GOALN[c.goal]}. ${pref?'Preferensi/batasan: '+pref+'.':''} Pakai makanan yang mudah didapat di Indonesia dengan porsi rumah tangga (centong, potong, butir). Bagi jadi Sarapan, Siang, Camilan, Malam; tulis perkiraan kkal dan protein tiap waktu makan dan totalnya. Bahasa Indonesia, tanpa markdown tebal, ringkas.`,{cache:false,onText:({text})=>{out.textContent=text.replace(/\*\*/g,'')}});out.textContent=(r.text||'').replace(/\*\*/g,'');st.textContent=''}
- catch(e){st.textContent='Gagal membuat menu. Coba lagi.'}
+ catch(e){st.textContent=aiMsg(e,'Gagal membuat menu. Coba lagi.')}
  btn.disabled=false;
 };
 
@@ -1020,7 +1091,7 @@ function tick(){const el=$('#cd');if(!el)return;const n=new Date(),m=new Date(n)
 async function briefing(){
  if(!S.ai)return;const out=$('#briefout'),b=$('#brief');b.disabled=true;out.classList.remove('hide');out.textContent='Menyusun perintah…';
  try{const r=await S.ai(`${sys()}\n\nTugas: beri perintah harian untuk pengguna, maksimal 70 kata. Sebut misi yang belum selesai dengan angka konkret dan tenggat jam hari ini (sekarang pukul ${pad(new Date().getHours())}.${pad(new Date().getMinutes())}). Jika hari ini ditandai sakit, jangan menyuruh latihan; suruh istirahat dengan tenang.`,{cache:false,onText:({text})=>{out.textContent=text.replace(/\*\*/g,'')}});out.textContent=(r.text||'').replace(/\*\*/g,'')}
- catch(e){out.textContent=e&&e.code==='rate_limited'?'Batas AI tercapai sebentar. Coba lagi nanti.':'Perintah gagal dimuat. Coba lagi.'}
+ catch(e){out.textContent=aiMsg(e,'Perintah gagal dimuat. Coba lagi.')}
  b.disabled=false;
 }
 
@@ -1089,11 +1160,34 @@ function rYear(){
  <div class="card"><h3>Tantangan tahun ${y}</h3><div class="bar"><i style="width:${clamp(yp.v/yp.t*100,0,100)}%"></i></div><p><b>${Math.min(yp.v,yp.t)}/${yp.t} sesi</b> · hadiah +300 XP${G.ychal&&G.ychal[y]?' · <b>tercapai</b>':''}</p><p class="note">Target tahunan naik 25 sesi setiap tahun programmu berjalan.</p></div>
  ${PY||pyS?`<div class="card"><h3>Rekap tahun ${prev}</h3><ul class="list"><li><span class="nm">Sesi</span><b>${pyS}</b></li><li><span class="nm">Hari sempurna</span><b>${PY?PY.p:0}</b></li><li><span class="nm">Rantai terpanjang</span><b>${PY?PY.best:0} hari</b></li></ul></div>`:''}</div>`;
 }
+/* ---------- Kunci API ---------- */
+function rAiKey(){
+ const box=$('#aikeybox');if(!box)return;box.classList.toggle('hide',!STANDALONE);if(!STANDALONE)return;
+ $('#aimodel').value=aiModel();
+ const k=aiKey();if(!$('#aikeyst').dataset.keep)$('#aikeyst').textContent=k?`Kunci tersimpan (berakhiran …${k.slice(-4)}). AI aktif dengan ${AIM[aiModel()]}.`:'Belum ada kunci. Fitur AI mati sampai kunci dipasang.';
+ $('#aikeydel').disabled=!k;$('#aikeytest').disabled=!k;
+}
+function aiRefresh(){if(!STANDALONE)return;S.ai=aiLocal();}
+function aiNote(t){const st=$('#aikeyst');st.textContent=t;st.dataset.keep='1';setTimeout(()=>{delete st.dataset.keep},8000)}
+$('#aimodel').onchange=()=>{try{localStorage.setItem('kal:aimodel',$('#aimodel').value)}catch(e){}aiRefresh();rAiKey();aiNote(`Model AI diganti ke ${AIM[aiModel()]}.`)};
+$('#aikeysave').onclick=()=>{
+ const v=$('#aikeyin').value.trim();
+ if(v.length<20||/\s/.test(v)){aiNote('Kunci tidak terlihat benar. Salin ulang kunci lengkap dari Claude Console, biasanya diawali sk-ant-.');return}
+ try{localStorage.setItem('kal:apikey',v)}catch(e){aiNote('Kunci tidak bisa disimpan di HP ini.');return}
+ $('#aikeyin').value='';aiRefresh();delete $('#aikeyst').dataset.keep;rAiKey();aiNote(`Kunci tersimpan (berakhiran …${v.slice(-4)}). Ketuk Uji kunci untuk memastikan.`);
+};
+$('#aikeydel').onclick=()=>{try{localStorage.removeItem('kal:apikey')}catch(e){}aiRefresh();delete $('#aikeyst').dataset.keep;rAiKey();aiNote('Kunci dihapus dari HP ini. Fitur AI dimatikan.')};
+$('#aikeytest').onclick=async()=>{
+ const b=$('#aikeytest');b.disabled=true;aiNote(`Menguji kunci dengan ${AIM[aiModel()]}…`);
+ try{const r=await claudeCall('Balas dengan satu kalimat pendek dalam bahasa Indonesia: siap melatih.',{max:400});aiNote(`Kunci bekerja dengan ${AIM[aiModel()]}. Jawaban AI: ${(r.text||'').trim().slice(0,80)||'(kosong)'}`)}
+ catch(e){aiNote(aiMsg(e,'Uji gagal. Periksa kunci dan koneksi internet.'))}
+ b.disabled=!aiKey();
+};
 /* ---------- PROFIL ---------- */
 let dirty=false;$('#pform').addEventListener('input',()=>dirty=true);
 const PF=['nama','jk','tulang','usia','tinggi','berat','pinggang','aktif','tujuan','durasi','tiang','nada','sysw','efek'];
 function rProfil(){
- rNativeRem();
+ rNativeRem();rAiKey();
  if(P){
   $('#ptitle').textContent='Profil dan target';$('#psub').textContent='Ubah data lalu simpan untuk menghitung ulang target. Tingkat gerakan tidak berubah kecuali kamu centang di bawah.';
   if(!dirty){PF.forEach(k=>{if(P[k]!=null)$('#p'+k).value=P[k]});if(P.test){$('#ppush').value=P.test.push;$('#psquat').value=P.test.squat;$('#pplank').value=P.test.plank;$('#ppull').value=P.test.pull}}
@@ -1404,7 +1498,7 @@ async function boot(){
  route();checkRemind();
  if(P&&G.ver!==VER){G.ver=VER;sset('tempa',G);sysShow({key:'ver'+VER,kind:'Pembaruan',title:`TEMPA versi ${VER}`,body:`<p>TEMPA diperbarui ke versi ${VER}.</p><ul class="sw-list">${CHANGES[0][1].slice(0,3).map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ul>`,act:[{t:'Lihat pembaruan',fn:()=>{location.hash='profil'}},{t:'Tutup',ghost:1}],auto:14})}
  dailyBrief();pruneLocal();nativeSchedule();
- use('sample').then(s=>{S.ai=s||null;const v=location.hash.slice(1);if(v==='coach')rCoach();if(v==='makan'&&P)rMakan()});
+ use('sample').then(s=>{S.ai=s||aiLocal();const v=location.hash.slice(1);if(v==='coach')rCoach();if(v==='makan'&&P)rMakan()});
  use('downloads').then(d=>{S.dl=d||null;if(location.hash==='#profil')rProfil()});
  setInterval(()=>{rollover().catch(console.error)},60000);
  setInterval(()=>{if(document.visibilityState!=='hidden')try{tick()}catch(e){}},1000);
