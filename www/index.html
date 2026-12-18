@@ -347,7 +347,7 @@ html.lite .sysw{background:rgba(3,2,2,.82)}
  <h2>Contoh menu sesuai targetmu</h2>
  <div class="grid" id="menu"></div>
  <div class="card" style="margin-top:14px" id="ai-menu-card"><h3>Menu harian dari AI</h3><p class="muted">Tulis selera atau batasanmu (opsional), lalu minta menu satu hari yang pas dengan target kalori dan protein.</p><input id="menupref" placeholder="Misal: tidak suka ikan, budget hemat, ada telur dan tempe di rumah"><div class="row" style="margin-top:8px"><button id="menubtn">Buat menu</button><span class="muted" id="menust"></span></div><div class="aibox hide" id="menuout"></div></div>
- <p class="note hide" id="aimakanhint">Hitung kalori dan menu harian dengan AI bisa dinyalakan dengan kunci API milikmu di Profil, bagian AI dengan kunci API milikmu.</p>
+ <p class="note hide" id="aimakanhint">Hitung kalori dan menu harian dengan AI bisa dinyalakan dengan kunci API milikmu di Profil, bagian AI dengan kunci API milikmu. Gemini dari Google bisa dipakai gratis.</p>
 </div></section>
 
 <!-- PROGRES -->
@@ -427,15 +427,25 @@ html.lite .sysw{background:rgba(3,2,2,.82)}
  <div id="aikeybox" class="hide">
  <h2>AI dengan kunci API milikmu</h2>
  <div class="card">
-  <p>Di versi unduhan, Coach AI, hitung kalori, dan menu AI berjalan dengan kunci API Claude milikmu sendiri. Biayanya ditagih ke akun Claude Console milikmu (platform.claude.com), terpisah dari langganan claude.ai.</p>
-  <p class="note" style="color:var(--warn,#ffb547)"><b>Penting:</b> pasang batas belanja bulanan di Claude Console sebelum memakai kunci ini, supaya tagihan tidak melewati anggaranmu.</p>
+  <p>Di versi unduhan, Coach AI, hitung kalori, dan menu AI berjalan dengan kunci API milikmu sendiri. Pilih penyedianya di bawah.</p>
   <div class="grid" style="margin-top:10px">
-   <div><label for="aimodel">Model AI</label><select id="aimodel"><option value="claude-sonnet-5-5">Sonnet 5.5 (bawaan, seimbang)</option><option value="claude-haiku-5-5">Haiku 5.5 (paling hemat)</option><option value="claude-opus-5-5">Opus 5.5 (paling pintar, paling mahal)</option></select></div>
-   <div><label for="aikeyin">Kunci API</label><input id="aikeyin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tempel kunci API (sk-ant-…)"></div>
+   <div><label for="aiprov">Penyedia AI</label><select id="aiprov"><option value="gemini">Gemini dari Google (bawaan, gratis)</option><option value="claude">Claude dari Anthropic (berbayar)</option></select></div>
+   <div><label for="aimodel">Model AI</label><select id="aimodel"></select></div>
+   <div><label for="aikeyin">Kunci API</label><input id="aikeyin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tempel kunci API"></div>
   </div>
   <div class="row" style="margin-top:10px"><button id="aikeysave">Simpan kunci</button><button class="ghost" id="aikeytest">Uji kunci</button><button class="ghost" id="aikeydel">Hapus kunci</button></div>
   <p class="note" id="aikeyst"></p>
-  <p class="note">Kunci disimpan hanya di HP ini, tidak ikut file cadangan, dan hanya dikirim ke server Anthropic saat kamu memakai fitur AI. Jangan bagikan kunci ini ke siapa pun. Bila menurutmu kunci bocor, hapus kunci itu di Claude Console lalu buat yang baru.</p>
+  <div id="aiinfo-gem">
+   <p class="note">Gemini gratis lewat tingkat gratis Gemini API. Buat kuncinya di Google AI Studio (aistudio.google.com/apikey), ketuk Create API key, salin, lalu tempel di atas. Pemakai Gemini API harus berusia 18 tahun ke atas.</p>
+   <p class="note"><b>Batas gratis:</b> ada batas jumlah permintaan per menit dan per hari. Google tidak menuliskan angka pastinya di dokumentasi dan angkanya bisa berubah, jadi lihat batasmu di halaman batas pemakaian Google AI Studio. Kalau batas habis, AI berhenti menjawab sampai batasnya pulih: batas per menit pulih dalam semenit, batas harian pulih tengah malam waktu Pasifik (sekitar pukul 14.00 sampai 15.00 WIB). Bila Gemini 3.8 Flash kehabisan jatah, aplikasi mencoba Gemini 3.1 Flash-Lite sekali. Semua fitur lain tetap jalan.</p>
+   <p class="note" style="color:var(--warn,#ffb547)"><b>Data di tingkat gratis:</b> Google memakai pertanyaan dan jawaban untuk memperbaiki produknya, dan peninjau manusia bisa membacanya setelah dilepas dari akunmu. Bersama pertanyaanmu, aplikasi ikut mengirim ringkasan profil latihan (seperti umur, berat, target, dan kondisi tulang bila mode itu aktif). Jangan tulis data yang sangat pribadi, seperti nama lengkap, alamat, atau riwayat penyakit, di Coach AI. Kalau tidak nyaman, pakai Claude atau jangan pakai fitur AI.</p>
+   <p class="note">Kunci Gemini disimpan hanya di HP ini, tidak ikut file cadangan, dan hanya dikirim ke server Google saat kamu memakai fitur AI. Jangan bagikan kunci ini ke siapa pun. Bila kunci bocor, hapus kunci itu di Google AI Studio lalu buat yang baru.</p>
+  </div>
+  <div id="aiinfo-cl" class="hide">
+   <p class="note">Biaya Claude ditagih ke akun Claude Console milikmu (platform.claude.com), terpisah dari langganan claude.ai.</p>
+   <p class="note" style="color:var(--warn,#ffb547)"><b>Penting:</b> pasang batas belanja bulanan di Claude Console sebelum memakai kunci ini, supaya tagihan tidak melewati anggaranmu.</p>
+   <p class="note">Kunci Claude disimpan hanya di HP ini, tidak ikut file cadangan, dan hanya dikirim ke server Anthropic saat kamu memakai fitur AI. Jangan bagikan kunci ini ke siapa pun. Bila kunci bocor, hapus kunci itu di Claude Console lalu buat yang baru.</p>
+  </div>
  </div>
  </div>
  <h2>Pembaruan aplikasi</h2>
@@ -548,9 +558,10 @@ const wt=()=>Object.assign({},isW()?WTW:WTP,boneWT());
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
 const dDiff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
 const caT=()=>P&&+P.usia>=50?1200:1000;
-const VER='1.8';
+const VER='1.9';
 const STANDALONE=!(self.claude&&self.claude.use);
 const CHANGES=[
+ ['1.9',['Gemini dari Google kini jadi penyedia AI bawaan dan bisa dipakai gratis dengan kunci dari Google AI Studio','Claude tetap bisa dipilih di Profil, dengan kunci terpisah','Bila jatah gratis Gemini 3.8 Flash habis, aplikasi mencoba Gemini 3.1 Flash-Lite sekali, dan pesannya menjelaskan kapan jatah pulih']],
  ['1.8',['Coach AI, hitung kalori, dan menu AI kini jalan di versi unduhan dengan kunci API Claude milikmu sendiri','Pilihan model AI di Profil: Sonnet 5.5 (bawaan), Haiku 5.5, atau Opus 5.5','Pesan galat AI lebih jelas: kunci ditolak, saldo habis, server sibuk, atau tanpa internet']],
  ['1.7',['Tombol kembali di HP Android menutup jendela misi lebih dulu, lalu kembali ke Hari ini','Pengingat HP lebih andal: kanal notifikasi sendiri, pengingat uji, dan panduan penghemat baterai di Profil','Pengingat tidak lagi membuka layar pengaturan HP dengan sendirinya','Pesan pengingat untuk membuka aplikasi sebelum jadwal pengingat dua minggu habis']],
  ['1.6',['Lebih lancar di HP lama: mode efek ringan otomatis, bisa diatur di Profil','Data lama atau rusak dirapikan otomatis supaya aplikasi tidak macet','Tidak lagi tertahan di layar memuat saat internet putus','Halaman tidak melompat ke atas saat data disegarkan, simpan profil tidak bisa terketuk dua kali','Versi aplikasi HP: simpan cadangan lewat menu bagikan, izin notifikasi tidak ditanyakan berulang, tampilan pas di layar berponi']],
@@ -587,13 +598,20 @@ const S={db:null,uid:null,ai:null,dl:null};
 /* ---------- AI dengan kunci API milik pengguna (versi unduhan) ---------- */
 const AIM={'claude-sonnet-5-5':'Sonnet 5.5','claude-haiku-5-5':'Haiku 5.5','claude-opus-5-5':'Opus 5.5'};
 const AIM_DEF='claude-sonnet-5-5';
-function aiKey(){try{return (localStorage.getItem('kal:apikey')||'').trim()}catch(e){return ''}}
-function aiModel(){let m='';try{m=localStorage.getItem('kal:aimodel')||''}catch(e){}return AIM[m]?m:AIM_DEF}
+const GEM={'gemini-3.8-flash':'Gemini 3.8 Flash','gemini-3.1-flash-lite':'Gemini 3.1 Flash-Lite'};
+const GEM_DEF='gemini-3.8-flash',GEM_ALT='gemini-3.1-flash-lite';
+function lsg(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function aiProv(){const v=lsg('kal:aiprov');if(v==='gemini'||v==='claude')return v;return lsg('kal:apikey').trim()&&!lsg('kal:gemkey').trim()?'claude':'gemini'}
+function aiKeyOf(p){return lsg(p==='claude'?'kal:apikey':'kal:gemkey').trim()}
+function aiKey(){return aiKeyOf(aiProv())}
+function aiModelOf(p){if(p==='claude'){const m=lsg('kal:aimodel');return AIM[m]?m:AIM_DEF}const m=lsg('kal:gemmodel');return GEM[m]?m:GEM_DEF}
+function aiModel(){return aiModelOf(aiProv())}
+function aiName(m){return AIM[m]||GEM[m]||m}
 function aiErr(code,msg){const e=new Error(msg||code);e.code=code;return e}
-function aiMsg(e,d){const c=e&&e.code;return c==='rate_limited'?'Batas pemakaian AI tercapai sebentar. Coba lagi beberapa menit lagi.':c==='not_granted'?(STANDALONE?'Pasang kunci API dulu di Profil, bagian AI dengan kunci API milikmu.':'Akses AI tidak diizinkan di tampilan ini.'):c==='bad_key'?'Kunci API ditolak. Periksa atau ganti kuncimu di Profil.':c==='billing'?'Saldo atau batas belanja akun Claude Console-mu habis. Cek di Claude Console.':c==='refusal'?'AI tidak mau menjawab permintaan ini. Coba ubah kata-katanya.':c==='network'||c==='timeout'?'Tidak ada internet atau server terlalu lama menjawab. Coba lagi.':c==='overloaded'?'Server AI sedang sibuk. Coba lagi sebentar lagi.':d}
+function aiMsg(e,d){const c=e&&e.code;return c==='quota'?'Jatah gratis Gemini sedang habis. Batas per menit pulih dalam semenit, batas harian pulih tengah malam waktu Pasifik (sekitar pukul 14.00 sampai 15.00 WIB). Coba lagi nanti, atau ganti model atau penyedia di Profil.':c==='rate_limited'?'Batas pemakaian AI tercapai sebentar. Coba lagi beberapa menit lagi.':c==='not_granted'?(STANDALONE?'Pasang kunci API dulu di Profil, bagian AI dengan kunci API milikmu.':'Akses AI tidak diizinkan di tampilan ini.'):c==='key_unrestricted'?'Google menolak kunci yang belum dibatasi. Di Google AI Studio, buka API Keys, pilih kuncimu, pilih Restrict to Gemini API only, lalu Restrict key.':c==='region'?'Google belum membuka Gemini API untuk lokasimu saat ini. Coba pakai Claude di Profil.':c==='model'?'Model AI ini tidak tersedia untuk kuncimu. Ganti model di Profil.':c==='bad_key'?'Kunci API ditolak. Periksa atau ganti kuncimu di Profil.':c==='billing'?'Saldo atau batas belanja akun Claude Console-mu habis. Cek di Claude Console.':c==='refusal'?'AI tidak mau menjawab permintaan ini. Coba ubah kata-katanya.':c==='network'||c==='timeout'?'Tidak ada internet atau server terlalu lama menjawab. Coba lagi.':c==='overloaded'?'Server AI sedang sibuk. Coba lagi sebentar lagi.':d}
 async function claudeCall(input,opt){
- opt=opt||{};const key=aiKey();if(!key)throw aiErr('not_granted');
- const model=aiModel();
+ opt=opt||{};const key=aiKeyOf('claude');if(!key)throw aiErr('not_granted');
+ const model=aiModelOf('claude');
  const messages=typeof input==='string'?[{role:'user',content:input}]:(input||[]).map(m=>({role:m.role==='assistant'?'assistant':'user',content:String(m.content||'')}));
  const body={model,max_tokens:opt.max||2000,messages,output_config:{effort:'low'}};
  const headers={'x-api-key':key,'anthropic-version':'2026-10-21','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'};
@@ -633,10 +651,60 @@ async function claudeCall(input,opt){
   return {text};
  }finally{clearTimeout(tm)}
 }
+async function geminiReq(model,input,opt,thinking){
+ const key=aiKeyOf('gemini');if(!key)throw aiErr('not_granted');
+ const raw=typeof input==='string'?[{role:'user',content:input}]:(input||[]);
+ const contents=[];
+ raw.forEach(m=>{const role=m.role==='assistant'||m.role==='model'?'model':'user';const t=String(m.content||'');if(!t)return;const last=contents[contents.length-1];if(last&&last.role===role)last.parts[0].text+='\n\n'+t;else contents.push({role,parts:[{text:t}]})});
+ if(!contents.length)contents.push({role:'user',parts:[{text:'Halo.'}]});
+ if(contents[0].role!=='user')contents.unshift({role:'user',parts:[{text:'Halo.'}]});
+ const gc={maxOutputTokens:(opt.max||2000)+4000};if(thinking)gc.thinkingConfig={thinkingLevel:'low'};
+ const body={contents,generationConfig:gc};
+ const onText=typeof opt.onText==='function'?opt.onText:null;
+ const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+(onText?':streamGenerateContent?alt=sse':':generateContent');
+ const ctl=typeof AbortController!=='undefined'?new AbortController():null;let timedOut=false;const tm=setTimeout(()=>{timedOut=true;try{ctl&&ctl.abort()}catch(e){}},150000);
+ const mapErr=(st,j)=>{const er=(j&&j.error)||{};const m=String(er.message||'');const stt=String(er.status||'');const rs=JSON.stringify(er.details||[]);
+  if(st===429||stt==='RESOURCE_EXHAUSTED')return aiErr('quota',m);
+  if(/unrestricted/i.test(m))return aiErr('key_unrestricted',m);
+  if(/location is not supported|not supported in your (country|region)|unsupported location/i.test(m))return aiErr('region',m);
+  if(/API_KEY_INVALID|API key not valid|API_KEY_|invalid api key/i.test(m+rs)||st===401||stt==='UNAUTHENTICATED')return aiErr('bad_key',m);
+  if(st===403||stt==='PERMISSION_DENIED')return aiErr('bad_key',m);
+  if(st===404||stt==='NOT_FOUND')return aiErr('model',m);
+  if(st>=500||stt==='UNAVAILABLE'||stt==='INTERNAL')return aiErr('overloaded',m);
+  if(st===400&&/thinking/i.test(m))return aiErr('thinking',m);
+  return aiErr('http',m)};
+ const BLOCK=/^(SAFETY|PROHIBITED_CONTENT|BLOCKLIST|SPII|RECITATION|IMAGE_SAFETY)$/;
+ let text='',blocked=false;
+ const take=j=>{if(!j)return;if(j.error)throw mapErr(+(j.error.code)||0,j);if(j.promptFeedback&&j.promptFeedback.blockReason)blocked=true;const c=(j.candidates||[])[0];if(!c)return;const parts=(c.content&&c.content.parts)||[];let add='';parts.forEach(pt=>{if(pt&&typeof pt.text==='string'&&!pt.thought)add+=pt.text});if(add){text+=add;if(onText){try{onText({text})}catch(e){}}}if(c.finishReason&&BLOCK.test(c.finishReason))blocked=true};
+ try{
+  let res;
+  try{res=await fetch(url,{method:'POST',headers:{'x-goog-api-key':key,'content-type':'application/json'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})}catch(e){throw aiErr(timedOut?'timeout':'network')}
+  if(!res.ok){let j=null;try{j=await res.json()}catch(e){}throw mapErr(res.status,j)}
+  if(!onText){take(await res.json())}
+  else{
+   let buf='';
+   const feed=chunk=>{buf+=chunk;let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).replace(/\r$/,'');buf=buf.slice(i+1);if(line.startsWith('data:')){const d=line.slice(5).trim();if(d&&d!=='[DONE]'){let j=null;try{j=JSON.parse(d)}catch(e){}take(j)}}}};
+   if(res.body&&res.body.getReader&&typeof TextDecoder!=='undefined'){
+    const rd=res.body.getReader(),dec=new TextDecoder();
+    for(;;){let r;try{r=await rd.read()}catch(e){throw aiErr(timedOut?'timeout':'network')}if(r.done)break;feed(dec.decode(r.value,{stream:true}))}
+    feed(dec.decode()+'\n');
+   }else feed((await res.text())+'\n');
+  }
+  if(blocked&&!text.trim())throw aiErr('refusal');
+  return {text,model};
+ }finally{clearTimeout(tm)}
+}
+async function geminiCall(input,opt){
+ opt=opt||{};const model=aiModelOf('gemini');
+ const run=async m=>{try{return await geminiReq(m,input,opt,true)}catch(e){if(e&&e.code==='thinking')return await geminiReq(m,input,opt,false);throw e}};
+ try{return await run(model)}
+ catch(e){if(e&&e.code==='quota'&&model!==GEM_ALT){try{return await run(GEM_ALT)}catch(e2){if(e2&&e2.code==='thinking')throw aiErr('http');throw e2.code==='quota'?e2:e}}if(e&&e.code==='thinking')throw aiErr('http');throw e}
+}
+function aiCall(input,opt){return aiProv()==='claude'?claudeCall(input,opt):geminiCall(input,opt)}
 function aiLocal(){
  if(!STANDALONE||!aiKey())return null;
- const f=(input,opt)=>claudeCall(input,opt);
- f.json=async p=>{const r=await claudeCall(p+'\n\nBalas hanya dengan JSON yang valid, tanpa teks lain.',{max:2000});const m=(r.text||'').match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:'{}')};
+ const f=(input,opt)=>aiCall(input,opt);
+ f.json=async p=>{const r=await aiCall(p+'\n\nBalas hanya dengan JSON yang valid, tanpa teks lain.',{max:2000});const m=(r.text||'').match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:'{}')};
  f.local=true;return f;
 }
 const lk=k=>'kal:'+k;
@@ -941,7 +1009,7 @@ function context(){
 function tone(){return isBone()?'Gaya bicaramu tenang, sabar, dan menyemangati tanpa menghukum, karena pengguna memakai mode kesehatan tulang.':P&&P.nada==='seimbang'?'Gaya bicaramu tegas tapi hangat dan santai, seperti pelatih yang peduli.':'Gaya bicaramu seperti instruktur keras: pendek, tegas, menuntut, memakai kalimat perintah, angka konkret dan tenggat (misalnya sebelum jam 21.00). Tekan rasa malas dan alasan, tantang pengguna untuk menyelesaikan misi, dan ingatkan apa taruhannya (rantai hari, XP, versi dirinya besok). Tekanan itu untuk membakar semangat: jangan pernah menghina tubuh, wajah, atau harga diri pengguna, jangan memaki, dan jangan mempermalukan.'}
 function sys(){return `Kamu adalah pelatih di aplikasi latihan kalistenik rumahan yang memakai sistem misi harian bernama Tempa (misi, XP, level, peringkat, rantai hari, misi tebusan). ${tone()} Selalu jawab dalam bahasa Indonesia, singkat (maksimal sekitar 120 kata kecuali diminta rinci), tanpa markdown tebal. Beri arahan praktis tanpa alat di rumah. Untuk kalori, beri angka perkiraan per porsi yang umum di Indonesia. BATAS KESELAMATAN yang mengalahkan gaya bicara: jika pengguna menyebut sakit, demam, cedera, nyeri tajam, pusing, sesak, atau kondisi medis, langsung ganti nada jadi tenang, suruh istirahat dan periksa ke tenaga medis bila tidak membaik, dan sarankan menandai hari itu sebagai sakit di aplikasi supaya misi dibekukan tanpa hukuman. Jangan pernah menyuruh menahan lapar, puasa ekstrem, makan di bawah target kalori aplikasi, olahraga berlebihan sebagai hukuman makan, atau memuntahkan makanan. Jangan mendiagnosis penyakit.${isBone()?` MODE KESEHATAN TULANG aktif (kondisi: ${KON[P.tulang]}). Beri saran gerak pendukung umum yang ringan dan berdampak rendah: mobilitas, postur, penguatan inti dan punggung, keseimbangan, napas, jalan kaki. Jangan menjanjikan menyembuhkan, meluruskan tulang belakang, atau membalik skoliosis atau osteoporosis. Jangan menyarankan lompatan, beban berat, membungkuk dalam, atau memutar tulang belakang dengan paksa. Selalu anjurkan konsultasi dokter atau fisioterapis untuk program yang sesuai kondisinya, dan sebut tanda bahaya (nyeri menjalar, kebas, kelemahan, nyeri malam hebat) bila relevan. Untuk makanan, tekankan kalsium sekitar ${caT()} mg, vitamin D, dan protein cukup; suplemen hanya atas saran dokter.`:''}\n\n${context()}`}
 function rCoach(){
- $('#noai').classList.toggle('hide',!!S.ai);if(STANDALONE)$('#noai').innerHTML='Coach AI di versi unduhan memakai kunci API Claude milikmu. Pasang kuncinya di <a href="#profil">Profil</a>, bagian AI dengan kunci API milikmu. Semua fitur lain tetap jalan, termasuk tanpa internet.';
+ $('#noai').classList.toggle('hide',!!S.ai);if(STANDALONE)$('#noai').innerHTML='Coach AI di versi unduhan memakai kunci API milikmu sendiri: Gemini dari Google yang bisa gratis (bawaan), atau Claude yang berbayar. Pasang kuncinya di <a href="#profil">Profil</a>, bagian AI dengan kunci API milikmu. Semua fitur lain tetap jalan, termasuk tanpa internet.';
  const box=$('#chat');
  box.innerHTML=C.m.length?'':(isBone()?'<div class="msg a">Saya pelatihmu. Mode kesehatan tulang aktif, jadi kita bergerak pelan dan aman. Tanya soal gerakan, makanan, atau misi hari ini.</div>':P&&P.nada==='seimbang'?'<div class="msg a">Saya pelatihmu. Tanya soal gerakan, menu, kalori, atau misi hari ini.</div>':'<div class="msg a">Saya pelatihmu. Saya di sini bukan untuk menghiburmu, tapi untuk memastikan misimu selesai. Laporkan, atau tanyakan.</div>');
  C.m.forEach(m=>{const d=document.createElement('div');d.className='msg '+(m.r==='user'?'u':'a');d.textContent=m.c;box.appendChild(d)});
@@ -1163,23 +1231,31 @@ function rYear(){
 /* ---------- Kunci API ---------- */
 function rAiKey(){
  const box=$('#aikeybox');if(!box)return;box.classList.toggle('hide',!STANDALONE);if(!STANDALONE)return;
- $('#aimodel').value=aiModel();
- const k=aiKey();if(!$('#aikeyst').dataset.keep)$('#aikeyst').textContent=k?`Kunci tersimpan (berakhiran …${k.slice(-4)}). AI aktif dengan ${AIM[aiModel()]}.`:'Belum ada kunci. Fitur AI mati sampai kunci dipasang.';
+ const p=aiProv(),gm=p==='gemini';$('#aiprov').value=p;
+ const M=gm?GEM:AIM,cur=aiModel(),sel=$('#aimodel');
+ const lab=gm?{'gemini-3.8-flash':'Gemini 3.8 Flash (bawaan, paling pintar)','gemini-3.1-flash-lite':'Gemini 3.1 Flash-Lite (lebih ringan)'}:{'claude-sonnet-5-5':'Sonnet 5.5 (bawaan, seimbang)','claude-haiku-5-5':'Haiku 5.5 (paling hemat)','claude-opus-5-5':'Opus 5.5 (paling pintar, paling mahal)'};
+ sel.innerHTML=Object.keys(M).map(k=>`<option value="${k}">${lab[k]}</option>`).join('');sel.value=cur;
+ $('#aikeyin').placeholder=gm?'Tempel kunci API Gemini dari Google AI Studio':'Tempel kunci API Claude (sk-ant-…)';
+ $('#aiinfo-gem').classList.toggle('hide',!gm);$('#aiinfo-cl').classList.toggle('hide',gm);
+ const k=aiKey(),pn=gm?'Gemini':'Claude';if(!$('#aikeyst').dataset.keep)$('#aikeyst').textContent=k?`Kunci ${pn} tersimpan (berakhiran …${k.slice(-4)}). AI aktif dengan ${aiName(cur)}.`:`Belum ada kunci ${pn}. Fitur AI mati sampai kunci dipasang.`;
  $('#aikeydel').disabled=!k;$('#aikeytest').disabled=!k;
 }
 function aiRefresh(){if(!STANDALONE)return;S.ai=aiLocal();}
 function aiNote(t){const st=$('#aikeyst');st.textContent=t;st.dataset.keep='1';setTimeout(()=>{delete st.dataset.keep},8000)}
-$('#aimodel').onchange=()=>{try{localStorage.setItem('kal:aimodel',$('#aimodel').value)}catch(e){}aiRefresh();rAiKey();aiNote(`Model AI diganti ke ${AIM[aiModel()]}.`)};
+$('#aiprov').onchange=()=>{const v=$('#aiprov').value==='claude'?'claude':'gemini';try{localStorage.setItem('kal:aiprov',v)}catch(e){}aiRefresh();delete $('#aikeyst').dataset.keep;rAiKey();aiNote(v==='gemini'?(aiKey()?`Penyedia AI diganti ke Gemini (${aiName(aiModel())}).`:'Penyedia AI diganti ke Gemini. Belum ada kunci Gemini: tempel kunci dari Google AI Studio.'):(aiKey()?`Penyedia AI diganti ke Claude (${aiName(aiModel())}).`:'Penyedia AI diganti ke Claude. Belum ada kunci Claude: tempel kunci dari Claude Console.'))};
+$('#aimodel').onchange=()=>{const gm=aiProv()==='gemini';try{localStorage.setItem(gm?'kal:gemmodel':'kal:aimodel',$('#aimodel').value)}catch(e){}aiRefresh();rAiKey();aiNote(`Model AI diganti ke ${aiName(aiModel())}.`)};
 $('#aikeysave').onclick=()=>{
- const v=$('#aikeyin').value.trim();
- if(v.length<20||/\s/.test(v)){aiNote('Kunci tidak terlihat benar. Salin ulang kunci lengkap dari Claude Console, biasanya diawali sk-ant-.');return}
- try{localStorage.setItem('kal:apikey',v)}catch(e){aiNote('Kunci tidak bisa disimpan di HP ini.');return}
- $('#aikeyin').value='';aiRefresh();delete $('#aikeyst').dataset.keep;rAiKey();aiNote(`Kunci tersimpan (berakhiran …${v.slice(-4)}). Ketuk Uji kunci untuk memastikan.`);
+ const v=$('#aikeyin').value.trim(),gm=aiProv()==='gemini';
+ if(v.length<20||/\s/.test(v)){aiNote(gm?'Kunci tidak terlihat benar. Salin ulang kunci lengkap dari Google AI Studio.':'Kunci tidak terlihat benar. Salin ulang kunci lengkap dari Claude Console, biasanya diawali sk-ant-.');return}
+ if(gm&&/^sk-ant-/.test(v)){aiNote('Ini kunci Claude. Pilih penyedia Claude dulu, atau tempel kunci Gemini dari Google AI Studio.');return}
+ if(!gm&&/^AIza/.test(v)){aiNote('Ini sepertinya kunci Google. Pilih penyedia Gemini dulu, atau tempel kunci Claude dari Claude Console.');return}
+ try{localStorage.setItem(gm?'kal:gemkey':'kal:apikey',v);localStorage.setItem('kal:aiprov',gm?'gemini':'claude')}catch(e){aiNote('Kunci tidak bisa disimpan di HP ini.');return}
+ $('#aikeyin').value='';aiRefresh();delete $('#aikeyst').dataset.keep;rAiKey();aiNote(`Kunci ${gm?'Gemini':'Claude'} tersimpan (berakhiran …${v.slice(-4)}). Ketuk Uji kunci untuk memastikan.`);
 };
-$('#aikeydel').onclick=()=>{try{localStorage.removeItem('kal:apikey')}catch(e){}aiRefresh();delete $('#aikeyst').dataset.keep;rAiKey();aiNote('Kunci dihapus dari HP ini. Fitur AI dimatikan.')};
+$('#aikeydel').onclick=()=>{const gm=aiProv()==='gemini';try{localStorage.removeItem(gm?'kal:gemkey':'kal:apikey')}catch(e){}aiRefresh();delete $('#aikeyst').dataset.keep;rAiKey();aiNote(`Kunci ${gm?'Gemini':'Claude'} dihapus dari HP ini. Fitur AI dimatikan sampai kunci dipasang lagi.`)};
 $('#aikeytest').onclick=async()=>{
- const b=$('#aikeytest');b.disabled=true;aiNote(`Menguji kunci dengan ${AIM[aiModel()]}…`);
- try{const r=await claudeCall('Balas dengan satu kalimat pendek dalam bahasa Indonesia: siap melatih.',{max:400});aiNote(`Kunci bekerja dengan ${AIM[aiModel()]}. Jawaban AI: ${(r.text||'').trim().slice(0,80)||'(kosong)'}`)}
+ const b=$('#aikeytest');b.disabled=true;aiNote(`Menguji kunci dengan ${aiName(aiModel())}…`);
+ try{const r=await aiCall('Balas dengan satu kalimat pendek dalam bahasa Indonesia: siap melatih.',{max:400});aiNote(`Kunci bekerja dengan ${aiName(r.model||aiModel())}. Jawaban AI: ${(r.text||'').trim().slice(0,80)||'(kosong)'}`)}
  catch(e){aiNote(aiMsg(e,'Uji gagal. Periksa kunci dan koneksi internet.'))}
  b.disabled=!aiKey();
 };
